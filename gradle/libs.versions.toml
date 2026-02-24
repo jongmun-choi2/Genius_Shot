@@ -11,6 +11,8 @@ hilt = "2.59.1"
 hiltNavigationCompose = "1.3.0"
 cameraX = "1.5.3"
 materialIconsExtended = "1.7.8"
+media3Effect = "1.0.0-alpha04"
+media3EffectVersion = "1.9.2"
 objectDetection = "17.0.2"
 paging = "3.4.1"
 glide = "5.0.5"
@@ -35,6 +37,7 @@ workManager = "2.11.1"
 hiltWork = "1.3.0"
 imageLabelingDefaultCommon = "17.0.9"
 translate = "17.0.3"
+material3 = "1.4.0"
 
 [libraries]
 # Core & UI
@@ -44,6 +47,7 @@ androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = 
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleKtx" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-media3-effect = { module = "androidx.camera.media3:media3-effect", version.ref = "media3Effect" }
 androidx-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "kotlinxCoroutinesPlayServices" }
@@ -70,6 +74,7 @@ glide-compose = { group = "com.github.bumptech.glide", name = "compose", version
 glide-compiler = { group = "com.github.bumptech.glide", name = "compiler", version.ref = "glide" }
 
 # ML Kit (중복 사진 분석용)
+media3-effect = { module = "androidx.media3:media3-effect", version.ref = "media3EffectVersion" }
 mlkit-face-detection = { group = "com.google.mlkit", name = "face-detection", version.ref = "mlKitFace" }
 mlkit-pose-detection = { group = "com.google.mlkit", name = "pose-detection", version.ref = "mlKitPose" }
 mlkit-obj-detection = { group = "com.google.mlkit", name = "object-detection", version.ref = "objectDetection" }
@@ -95,6 +100,7 @@ androidx-hilt-work = { group = "androidx.hilt", name = "hilt-work", version.ref 
 androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "hiltWork" }
 image-labeling-default-common = { group = "com.google.mlkit", name = "image-labeling", version.ref = "imageLabelingDefaultCommon" }
 translate = { group = "com.google.mlkit", name = "translate", version.ref = "translate" }
+androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

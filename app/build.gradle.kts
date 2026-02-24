@@ -17,8 +17,8 @@ android {
         applicationId = "com.genius.shot"
         minSdk = 32
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -94,6 +94,7 @@ dependencies {
     implementation(libs.play.services.ads.api)
     implementation(libs.image.labeling.default.common)
     implementation(libs.translate)
+    implementation(libs.androidx.compose.material3)
     ksp(libs.hilt.compiler)
     implementation(libs.hilt.navigation.compose)
 
@@ -143,4 +144,8 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
+
+    // build.gradle.kts
+    implementation(libs.androidx.media3.effect)
+    implementation(libs.media3.effect)
 }
