@@ -27,6 +27,7 @@ fun CameraPreview(
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember { PreviewView(context) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val rebindCamera by viewModel.rebindEvent.collectAsStateWithLifecycle(initialValue = Unit)
     // 1. 카메라 바인딩
     LaunchedEffect(uiState.lensFacing) {
         val manager = viewModel.getManager()
@@ -39,6 +40,21 @@ fun CameraPreview(
         val cameraSelector = CameraSelector.Builder().requireLensFacing(uiState.lensFacing).build()
 
         manager.bindUseCases(lifecycleOwner, provider, preview, imageCapture, cameraSelector)
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.rebindEvent.collect {
+            val manager = viewModel.getManager()
+            val provider = manager.getCameraProvider()
+            val preview = Preview.Builder().build().apply {
+                setSurfaceProvider(previewView.surfaceProvider)
+            }
+            val imageCapture = ImageCapture.Builder().build()
+
+            val cameraSelector = CameraSelector.Builder().requireLensFacing(uiState.lensFacing).build()
+
+            manager.bindUseCases(lifecycleOwner, provider, preview, imageCapture, cameraSelector)
+        }
     }
 
 

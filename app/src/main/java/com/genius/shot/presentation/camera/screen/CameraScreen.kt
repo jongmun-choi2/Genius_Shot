@@ -3,6 +3,9 @@ package com.genius.shot.presentation.camera.screen
 // package com.example.smartcamera.presentation.camera
 
 import android.net.Uri
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.Preview
+import androidx.camera.view.LifecycleCameraController
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -31,8 +34,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
@@ -46,11 +51,14 @@ fun CameraScreen(
     onGalleryClick: () -> Unit,
     viewModel: CameraViewModel = hiltViewModel()
 ) {
-
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val showBlurWarningUri by viewModel.showBlurWarning.collectAsStateWithLifecycle()
     // 셔터 효과 상태 관리
     var showShutterEffect by remember { mutableStateOf(false) }
+
+    // ✨ 필터 상태 추가 관찰
+    val selectedFilter by viewModel.selectedFilter.collectAsStateWithLifecycle()
 
     // isCapturing이 true가 되면 셔터 효과를 잠깐 보여줌
     LaunchedEffect(uiState.isCapturing) {
@@ -100,7 +108,12 @@ fun CameraScreen(
             isCapturing = uiState.isCapturing,
             onCaptureClick = { viewModel.capturePhoto() }, // 함수 연결
             onGalleryClick = onGalleryClick,
-            currentZoomRatio = uiState.currentZoom
+            currentZoomRatio = uiState.currentZoom,
+// ✨ 필터 관련 값 전달
+            selectedFilter = selectedFilter,
+            onFilterSelected = { filter ->
+                viewModel.applyFilter(context, filter)
+            }
         )
     }
 
