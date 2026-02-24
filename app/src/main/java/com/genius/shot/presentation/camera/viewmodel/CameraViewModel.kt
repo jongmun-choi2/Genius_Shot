@@ -1,26 +1,36 @@
 package com.genius.shot.presentation.camera.viewmodel
 
+import android.content.Context
 import android.graphics.PointF
 import android.net.Uri
+import androidx.camera.core.CameraEffect
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.FocusMeteringAction
+import androidx.camera.media3.effect.Media3Effect
+import androidx.camera.view.LifecycleCameraController
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.genius.shot.domain.model.CameraUiState
 import com.genius.shot.data.repository.CameraManager
 import com.genius.shot.domain.analyze.ImageQualityAnalyzer
+import com.genius.shot.domain.model.CameraFilter
+import com.genius.shot.domain.model.FilterLists
+import com.genius.shot.domain.model.FilterType
 import com.genius.shot.domain.usecase.DeleteImageUseCase
+import com.genius.shot.domain.usecase.NotifyDataChangeUseCase
+import com.genius.shot.presentation.camera.util.FilterUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import java.util.concurrent.Executors
 import javax.inject.Inject
 
 @HiltViewModel
 class CameraViewModel @Inject constructor(
     private val qualityAnalyzer: ImageQualityAnalyzer,
     private val deleteImageUseCase: DeleteImageUseCase,
-
+    private val notifyDataChangeUseCase: NotifyDataChangeUseCase,
     private val cameraManager: CameraManager
 ) : ViewModel() {
 
@@ -41,6 +51,16 @@ class CameraViewModel @Inject constructor(
             .onEach { zoom -> _uiState.update { it.copy(currentZoom = zoom) } }
             .launchIn(viewModelScope)
     }
+
+    // 현재 선택된 필터 상태 관리
+    private val _selectedFilter = MutableStateFlow(FilterLists.filters[0])
+    val selectedFilter = _selectedFilter.asStateFlow()
+
+    private val executor = Executors.newSingleThreadExecutor()
+
+    // ✨ 필터 변경 시 재바인딩을 트리거하기 위한 이벤트 선언
+    private val _rebindEvent = MutableSharedFlow<Unit>(replay = 0)
+    val rebindEvent = _rebindEvent.asSharedFlow()
 
     // ✨ [추가] 카메라 전환 로직
     fun toggleCamera() {
@@ -138,9 +158,35 @@ class CameraViewModel @Inject constructor(
     }
 
     private fun savePhotoToGallery(uri: Uri) {
-        // 갤러리 DB에 insert 하거나, 최종 저장 경로로 이동하는 로직
+        viewModelScope.launch {
+            try {
+                notifyDataChangeUseCase.invoke() // ✨ 갤러리 화면 갱신 트리거
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
     }
 
     // CameraScreen에서 사용하기 위해 노출
     fun getManager() = cameraManager
+
+    fun applyFilter(context: Context, filter: CameraFilter) {
+        viewModelScope.launch {
+            _selectedFilter.value = filter
+            if (filter.type == FilterType.NONE) {
+                cameraManager.clearEffects()
+            } else {
+                val effect = androidx.camera.media3.effect.Media3Effect(
+                    context,
+                    androidx.camera.core.CameraEffect.PREVIEW or
+                            androidx.camera.core.CameraEffect.IMAGE_CAPTURE or
+                            androidx.camera.core.CameraEffect.VIDEO_CAPTURE,
+                    executor, {}
+                )
+                effect.setEffects(FilterUtils.getEffectsByType(filter.type))
+                cameraManager.setEffects(setOf(effect))
+            }
+            _rebindEvent.emit(Unit) // ✨ 화면에 재바인딩 신호 보냄
+        }
+    }
 }

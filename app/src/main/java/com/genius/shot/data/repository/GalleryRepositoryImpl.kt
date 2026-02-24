@@ -37,7 +37,7 @@ class GalleryRepositoryImpl @Inject constructor(
     override suspend fun getImagesChunk(limit: Int, offset: Int): List<ImageItem> {
         return withContext(Dispatchers.IO) {
             val images = mutableListOf<ImageItem>()
-            val sortOrder = "${MediaStore.Images.Media.DATE_TAKEN} DESC"
+            val sortOrder = "${MediaStore.Images.Media.DATE_ADDED} DESC"
 
             val args = Bundle().apply {
                 putInt(ContentResolver.QUERY_ARG_LIMIT, limit)
@@ -109,9 +109,10 @@ class GalleryRepositoryImpl @Inject constructor(
             val imageList = mutableListOf<ImageIdAndUri>()
             val projection = arrayOf(
                 MediaStore.Images.Media._ID,
-                MediaStore.Images.Media.DATE_TAKEN
+                MediaStore.Images.Media.DATE_TAKEN,
+                MediaStore.Images.Media.DATE_ADDED
             )
-            val sortOrder = "${MediaStore.Images.Media.DATE_TAKEN} DESC"
+            val sortOrder = "${MediaStore.Images.Media.DATE_ADDED} DESC"
 
             try {
                 context.contentResolver.query(
