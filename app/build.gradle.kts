@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
+    kotlin("plugin.serialization")
+    id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
 }
 
 android {
@@ -121,6 +123,12 @@ dependencies {
     implementation(libs.mlkit.pose.detection)
     implementation(libs.mlkit.subject.segmentation)
     implementation(libs.mlkit.obj.detection)
+    implementation(libs.text.recognition)
+
+
+    // Generative AI SDK (Gemini)
+    implementation(libs.generativeai)
+
     // 구글의 선행 학습된 모델을 이용해 이미지를 벡터로 변환합니다.
     implementation(libs.tensorflow.lite.task.vision)
 
@@ -148,4 +156,12 @@ dependencies {
     // build.gradle.kts
     implementation(libs.androidx.media3.effect)
     implementation(libs.media3.effect)
+
+    // ✨ 실제 JSON 파싱 라이브러리 추가
+    implementation(libs.kotlinx.serialization.json)
+
+    // ✨ Pixabay API 통신을 위한 Retrofit & Gson
+    implementation(libs.retrofit)
+    implementation(libs.converter.gson)
+
 }

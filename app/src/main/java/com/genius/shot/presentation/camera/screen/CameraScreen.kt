@@ -1,11 +1,7 @@
 package com.genius.shot.presentation.camera.screen
 
-// package com.example.smartcamera.presentation.camera
-
+import android.content.Intent
 import android.net.Uri
-import androidx.camera.core.CameraSelector
-import androidx.camera.core.Preview
-import androidx.camera.view.LifecycleCameraController
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -20,7 +16,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButtonDefaults.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,14 +32,15 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
 import com.genius.shot.presentation.camera.component.CameraControls
 import com.genius.shot.presentation.camera.component.CameraPreview
+import com.genius.shot.presentation.camera.component.MenuAnalysisSheet
 import com.genius.shot.presentation.camera.viewmodel.CameraViewModel
 import kotlinx.coroutines.delay
+import androidx.core.net.toUri
 
 @Composable
 fun CameraScreen(
@@ -60,6 +56,8 @@ fun CameraScreen(
     // ✨ 필터 상태 추가 관찰
     val selectedFilter by viewModel.selectedFilter.collectAsStateWithLifecycle()
 
+
+
     // isCapturing이 true가 되면 셔터 효과를 잠깐 보여줌
     LaunchedEffect(uiState.isCapturing) {
         if (uiState.isCapturing) {
@@ -72,6 +70,8 @@ fun CameraScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         // 프리뷰
         CameraPreview(viewModel = viewModel, modifier = Modifier.fillMaxSize())
+
+
 
         // 2. 셔터 플래시 효과 (검은 화면 깜빡임)
         if (showShutterEffect) {
@@ -109,12 +109,30 @@ fun CameraScreen(
             onCaptureClick = { viewModel.capturePhoto() }, // 함수 연결
             onGalleryClick = onGalleryClick,
             currentZoomRatio = uiState.currentZoom,
-// ✨ 필터 관련 값 전달
+            // ✨ 필터 관련 값 전달
             selectedFilter = selectedFilter,
             onFilterSelected = { filter ->
                 viewModel.applyFilter(context, filter)
             }
         )
+
+        if (uiState.showMenuSheet) {
+            MenuAnalysisSheet(
+                isAnalyzing = uiState.isMenuAnalyzing,
+                analyzedMenus = uiState.analyzedMenus,
+                onDismiss = { viewModel.dismissMenuSheet() },
+                onMenuClick = { menu ->
+                    // ✨ 2. 카드 클릭 시 구글 검색 Intent 실행
+                    // 띄어쓰기 등 특수문자 처리를 위해 Uri.encode 적용
+                    val query = Uri.encode(menu.menuName)
+                    val googleImageSearchUrl = "https://www.google.com/search?q=$query&tbm=isch"
+
+                    val intent = Intent(Intent.ACTION_VIEW, googleImageSearchUrl.toUri())
+                    context.startActivity(intent)
+                }
+            )
+        }
+
     }
 
     // ✨ 흔들림 경고 팝업

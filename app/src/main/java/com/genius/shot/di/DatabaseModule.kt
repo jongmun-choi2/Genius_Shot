@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.genius.shot.data.db.AppDatabase
 import com.genius.shot.data.db.ImageLabelDao
+import com.genius.shot.data.db.MenuCacheDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -26,4 +27,10 @@ object DatabaseModule {
 
     @Provides
     fun provideImageLabelDao(db: AppDatabase): ImageLabelDao = db.imageLabelDao()
+
+    @Provides
+    @Singleton
+    fun provideMenuCacheDao(database: AppDatabase): MenuCacheDao {
+        return database.menuCacheDao()
+    }
 }

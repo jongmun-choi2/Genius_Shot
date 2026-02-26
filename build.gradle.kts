@@ -13,4 +13,6 @@ plugins {
     // ✨ [추가] Firebase 관련 플러그인 등록
     alias(libs.plugins.google.services) apply false
     alias(libs.plugins.firebase.crashlytics) apply false
+    kotlin("plugin.serialization") version "1.9.22" apply false
+    id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin") version "2.0.1" apply false
 }
